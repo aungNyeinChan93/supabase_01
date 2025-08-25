@@ -1,15 +1,25 @@
+/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { supabase } from "@/config/supabase";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
+
+type Task = {
+  title: string;
+  description: string;
+  image_url: File | null | string;
+};
 
 const TaskForm = () => {
-  const [task, settask] = useState({
+  const [task, settask] = useState<Task>({
     title: "",
     description: "",
+    image_url: "",
   });
+
+  const [preImage, setPreImage] = useState("");
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -17,7 +27,7 @@ const TaskForm = () => {
         data: { user },
         error,
       } = await supabase.auth.getUser();
-      console.log({ user });
+      // console.log({ user });
 
       if (error) {
         console.error("Error fetching user:", error);
@@ -32,17 +42,39 @@ const TaskForm = () => {
 
   const formSubmit = async (e: any) => {
     e.preventDefault();
-    const { error, data } = await supabase
-      .from("tasks")
-      .insert({ ...task })
-      .single();
-    if (error instanceof Error) {
-      console.error({ err_messgae: error?.message });
-      return;
+
+    // upload image
+    if (task.image_url instanceof File) {
+      const filePath = `${task.image_url?.name}-${Date.now()}`;
+      const { error } = await supabase.storage
+        .from("task-images")
+        .upload(filePath, task.image_url);
+      if (error instanceof Error) {
+        console.error({ "error-message": error?.message });
+        return;
+      }
+      const { data: imageUrl } = supabase.storage
+        .from("task-images")
+        .getPublicUrl(task.image_url?.name + "-" + Date.now());
+
+      // settask((prev) => ({ ...prev, image_url: imageUrl.publicUrl as string }));
+
+      // create task
+      const { error: err, data } = await supabase
+        .from("tasks")
+        .insert({
+          ...task,
+          image_url: imageUrl.publicUrl as string,
+        })
+        .single();
+      if (err instanceof Error) {
+        console.error({ err_messgae: err?.message });
+        return;
+      }
+      console.log({ data });
+      settask({ title: "", description: "", image_url: null });
+      router.push("/tasks");
     }
-    console.log({ data });
-    settask({ title: "", description: "" });
-    router.push("/tasks");
   };
 
   return (
@@ -87,6 +119,33 @@ const TaskForm = () => {
               value={task.description}
             />
           </div>
+          <div>
+            <label className="block text-indigo-500 mb-1" htmlFor="image">
+              Image
+            </label>
+            <input
+              type="file"
+              id="image"
+              name="image_url"
+              accept="image/*"
+              className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 text-indigo-500"
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                const file = e.target.files?.[0];
+                settask((prev) => ({ ...prev, image_url: file ?? null }));
+                const imageUrl = file && URL.createObjectURL(file);
+                setPreImage(imageUrl || "");
+              }}
+            />
+          </div>
+          {preImage && (
+            <span>
+              <img
+                src={preImage}
+                alt=""
+                className="w-60 h-40 object-center my-2 mx-auto rounded-2xl border-2 border-yellow-400/50"
+              />
+            </span>
+          )}
           <button
             type="submit"
             className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"

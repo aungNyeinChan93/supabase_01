@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { supabase } from "@/config/supabase";
 import { revalidatePath } from "next/cache";
@@ -43,12 +44,14 @@ const Tasks = async () => {
                   className="text-start px-3 sm:mx-15 py-2 my-4 text-sm bg-red-50 rounded-lg text-green-600 flex justify-between gap-8 items-center"
                   key={task.id}
                 >
-                  <div>
+                  <div className="flex justify-around gap-4">
+                    <img
+                      src={task.image_url}
+                      alt="img"
+                      className="w-10 h-10 rounded-2xl object-center bg-amber-50 border-2 border-red-500  mx-auto"
+                    />
                     <p className="text-lg font-semibold text-gray-950">
                       {task.title}
-                    </p>
-                    <p className="text-sm mt-2">
-                      {task.description.substring(0, 200)}...
                     </p>
                   </div>
                   <div className="">
