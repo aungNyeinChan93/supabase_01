@@ -1,3 +1,4 @@
+import Loader from "@/components/share/Loader";
 import TaskForm from "@/components/share/TaskForm";
 import Tasks from "@/components/share/Tasks";
 import React, { Suspense } from "react";
@@ -10,10 +11,10 @@ const TaskPage = async () => {
           <h4 className="text-3xl mb-3 text-indigo-400 p-2 text-center">
             Tasks
           </h4>
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<Loader />}>
             <TaskForm />
           </Suspense>
-          <Suspense fallback={<>Loading . . .</>}>
+          <Suspense fallback={<Loader />}>
             <Tasks />
           </Suspense>
         </section>

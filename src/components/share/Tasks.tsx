@@ -70,7 +70,9 @@ const Tasks = async () => {
               ))}
             </ul>
           ) : (
-            <p className="text-base text-red-600">No tasks found.</p>
+            <p className="text-base p-4 text-center  text-red-600">
+              No tasks found.
+            </p>
           )}
         </main>
       </React.Fragment>

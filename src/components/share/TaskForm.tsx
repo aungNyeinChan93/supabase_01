@@ -3,13 +3,30 @@
 
 import { supabase } from "@/config/supabase";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 const TaskForm = () => {
   const [task, settask] = useState({
     title: "",
     description: "",
   });
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+      console.log({ user });
+
+      if (error) {
+        console.error("Error fetching user:", error);
+        return;
+      }
+      settask((prev) => ({ ...prev, email: user?.email || "" }));
+    };
+    fetchUser();
+  }, []);
 
   const router = useRouter();
 
